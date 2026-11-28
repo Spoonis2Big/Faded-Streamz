@@ -1,0 +1,23 @@
+namespace FadedStreamz.App;
+
+/// <summary>User settings, stored encrypted in %AppData%\Faded Streamz\settings.dat.</summary>
+public sealed class AppSettings
+{
+    private const string FileName = "settings.dat";
+
+    public string PlaylistSource { get; set; } = "";
+    public string GuideSource { get; set; } = "";
+    public List<string> Favorites { get; set; } = [];
+    public string? LastChannelUrl { get; set; }
+    public int Volume { get; set; } = 80;
+
+    /// <summary>Where DVR recordings are saved. Empty means Videos\FadedStreamz.</summary>
+    public string RecordingsFolder { get; set; } = "";
+
+    /// <summary>Resume points for movies, episodes and recordings: stream URL → milliseconds.</summary>
+    public Dictionary<string, long> WatchPositions { get; set; } = [];
+
+    public static AppSettings Load() => SecureStore.Load<AppSettings>(FileName) ?? new AppSettings();
+
+    public void Save() => SecureStore.Save(FileName, this);
+}

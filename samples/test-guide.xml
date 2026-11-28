@@ -1,0 +1,550 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tv generator-info-name="Faded Streamz sample">
+  <channel id="test.bipbop"><display-name>test.bipbop</display-name></channel>
+  <channel id="test.mux"><display-name>test.mux</display-name></channel>
+  <channel id="test.unified"><display-name>test.unified</display-name></channel>
+  <programme start="20261128103000 -0600" stop="20261128110000 -0600" channel="test.bipbop">
+    <title>Nature Hour</title>
+    <desc>A sample 30-minute episode of Nature Hour.</desc>
+  </programme>
+  <programme start="20261128110000 -0600" stop="20261128120000 -0600" channel="test.bipbop">
+    <title>City Kitchen</title>
+    <desc>A sample 60-minute episode of City Kitchen.</desc>
+  </programme>
+  <programme start="20261128120000 -0600" stop="20261128123000 -0600" channel="test.bipbop">
+    <title>Night Jazz</title>
+    <desc>A sample 30-minute episode of Night Jazz.</desc>
+  </programme>
+  <programme start="20261128123000 -0600" stop="20261128133000 -0600" channel="test.bipbop">
+    <title>City Kitchen</title>
+    <desc>A sample 60-minute episode of City Kitchen.</desc>
+  </programme>
+  <programme start="20261128133000 -0600" stop="20261128150000 -0600" channel="test.bipbop">
+    <title>City Kitchen</title>
+    <desc>A sample 90-minute episode of City Kitchen.</desc>
+  </programme>
+  <programme start="20261128150000 -0600" stop="20261128153000 -0600" channel="test.bipbop">
+    <title>World Football</title>
+    <desc>A sample 30-minute episode of World Football.</desc>
+  </programme>
+  <programme start="20261128153000 -0600" stop="20261128160000 -0600" channel="test.bipbop">
+    <title>Science Today</title>
+    <desc>A sample 30-minute episode of Science Today.</desc>
+  </programme>
+  <programme start="20261128160000 -0600" stop="20261128163000 -0600" channel="test.bipbop">
+    <title>World Football</title>
+    <desc>A sample 30-minute episode of World Football.</desc>
+  </programme>
+  <programme start="20261128163000 -0600" stop="20261128170000 -0600" channel="test.bipbop">
+    <title>Weather Watch</title>
+    <desc>A sample 30-minute episode of Weather Watch.</desc>
+  </programme>
+  <programme start="20261128170000 -0600" stop="20261128180000 -0600" channel="test.bipbop">
+    <title>Science Today</title>
+    <desc>A sample 60-minute episode of Science Today.</desc>
+  </programme>
+  <programme start="20261128180000 -0600" stop="20261128183000 -0600" channel="test.bipbop">
+    <title>Nature Hour</title>
+    <desc>A sample 30-minute episode of Nature Hour.</desc>
+  </programme>
+  <programme start="20261128183000 -0600" stop="20261128200000 -0600" channel="test.bipbop">
+    <title>Weather Watch</title>
+    <desc>A sample 90-minute episode of Weather Watch.</desc>
+  </programme>
+  <programme start="20261128200000 -0600" stop="20261128210000 -0600" channel="test.bipbop">
+    <title>Morning Report</title>
+    <desc>A sample 60-minute episode of Morning Report.</desc>
+  </programme>
+  <programme start="20261128210000 -0600" stop="20261128223000 -0600" channel="test.bipbop">
+    <title>Nature Hour</title>
+    <desc>A sample 90-minute episode of Nature Hour.</desc>
+  </programme>
+  <programme start="20261128223000 -0600" stop="20261129003000 -0600" channel="test.bipbop">
+    <title>Night Jazz</title>
+    <desc>A sample 120-minute episode of Night Jazz.</desc>
+  </programme>
+  <programme start="20261129003000 -0600" stop="20261129013000 -0600" channel="test.bipbop">
+    <title>City Kitchen</title>
+    <desc>A sample 60-minute episode of City Kitchen.</desc>
+  </programme>
+  <programme start="20261129013000 -0600" stop="20261129020000 -0600" channel="test.bipbop">
+    <title>Retro Cinema</title>
+    <desc>A sample 30-minute episode of Retro Cinema.</desc>
+  </programme>
+  <programme start="20261129020000 -0600" stop="20261129030000 -0600" channel="test.bipbop">
+    <title>Weather Watch</title>
+    <desc>A sample 60-minute episode of Weather Watch.</desc>
+  </programme>
+  <programme start="20261129030000 -0600" stop="20261129033000 -0600" channel="test.bipbop">
+    <title>World Football</title>
+    <desc>A sample 30-minute episode of World Football.</desc>
+  </programme>
+  <programme start="20261129033000 -0600" stop="20261129050000 -0600" channel="test.bipbop">
+    <title>Night Jazz</title>
+    <desc>A sample 90-minute episode of Night Jazz.</desc>
+  </programme>
+  <programme start="20261129050000 -0600" stop="20261129060000 -0600" channel="test.bipbop">
+    <title>Nature Hour</title>
+    <desc>A sample 60-minute episode of Nature Hour.</desc>
+  </programme>
+  <programme start="20261129060000 -0600" stop="20261129063000 -0600" channel="test.bipbop">
+    <title>Morning Report</title>
+    <desc>A sample 30-minute episode of Morning Report.</desc>
+  </programme>
+  <programme start="20261129063000 -0600" stop="20261129080000 -0600" channel="test.bipbop">
+    <title>Travel Diaries</title>
+    <desc>A sample 90-minute episode of Travel Diaries.</desc>
+  </programme>
+  <programme start="20261129080000 -0600" stop="20261129083000 -0600" channel="test.bipbop">
+    <title>City Kitchen</title>
+    <desc>A sample 30-minute episode of City Kitchen.</desc>
+  </programme>
+  <programme start="20261129083000 -0600" stop="20261129100000 -0600" channel="test.bipbop">
+    <title>Retro Cinema</title>
+    <desc>A sample 90-minute episode of Retro Cinema.</desc>
+  </programme>
+  <programme start="20261129100000 -0600" stop="20261129110000 -0600" channel="test.bipbop">
+    <title>Nature Hour</title>
+    <desc>A sample 60-minute episode of Nature Hour.</desc>
+  </programme>
+  <programme start="20261129110000 -0600" stop="20261129113000 -0600" channel="test.bipbop">
+    <title>Travel Diaries</title>
+    <desc>A sample 30-minute episode of Travel Diaries.</desc>
+  </programme>
+  <programme start="20261129113000 -0600" stop="20261129123000 -0600" channel="test.bipbop">
+    <title>Morning Report</title>
+    <desc>A sample 60-minute episode of Morning Report.</desc>
+  </programme>
+  <programme start="20261129123000 -0600" stop="20261129133000 -0600" channel="test.bipbop">
+    <title>Night Jazz</title>
+    <desc>A sample 60-minute episode of Night Jazz.</desc>
+  </programme>
+  <programme start="20261129133000 -0600" stop="20261129143000 -0600" channel="test.bipbop">
+    <title>City Kitchen</title>
+    <desc>A sample 60-minute episode of City Kitchen.</desc>
+  </programme>
+  <programme start="20261129143000 -0600" stop="20261129150000 -0600" channel="test.bipbop">
+    <title>Science Today</title>
+    <desc>A sample 30-minute episode of Science Today.</desc>
+  </programme>
+  <programme start="20261129150000 -0600" stop="20261129153000 -0600" channel="test.bipbop">
+    <title>Morning Report</title>
+    <desc>A sample 30-minute episode of Morning Report.</desc>
+  </programme>
+  <programme start="20261129153000 -0600" stop="20261129170000 -0600" channel="test.bipbop">
+    <title>Morning Report</title>
+    <desc>A sample 90-minute episode of Morning Report.</desc>
+  </programme>
+  <programme start="20261129170000 -0600" stop="20261129180000 -0600" channel="test.bipbop">
+    <title>Morning Report</title>
+    <desc>A sample 60-minute episode of Morning Report.</desc>
+  </programme>
+  <programme start="20261129180000 -0600" stop="20261129193000 -0600" channel="test.bipbop">
+    <title>Late Talk</title>
+    <desc>A sample 90-minute episode of Late Talk.</desc>
+  </programme>
+  <programme start="20261129193000 -0600" stop="20261129203000 -0600" channel="test.bipbop">
+    <title>Late Talk</title>
+    <desc>A sample 60-minute episode of Late Talk.</desc>
+  </programme>
+  <programme start="20261129203000 -0600" stop="20261129210000 -0600" channel="test.bipbop">
+    <title>Weather Watch</title>
+    <desc>A sample 30-minute episode of Weather Watch.</desc>
+  </programme>
+  <programme start="20261129210000 -0600" stop="20261129213000 -0600" channel="test.bipbop">
+    <title>Morning Report</title>
+    <desc>A sample 30-minute episode of Morning Report.</desc>
+  </programme>
+  <programme start="20261129213000 -0600" stop="20261129220000 -0600" channel="test.bipbop">
+    <title>Travel Diaries</title>
+    <desc>A sample 30-minute episode of Travel Diaries.</desc>
+  </programme>
+  <programme start="20261129220000 -0600" stop="20261129223000 -0600" channel="test.bipbop">
+    <title>History Files</title>
+    <desc>A sample 30-minute episode of History Files.</desc>
+  </programme>
+  <programme start="20261129223000 -0600" stop="20261130003000 -0600" channel="test.bipbop">
+    <title>Late Talk</title>
+    <desc>A sample 120-minute episode of Late Talk.</desc>
+  </programme>
+  <programme start="20261130003000 -0600" stop="20261130013000 -0600" channel="test.bipbop">
+    <title>Travel Diaries</title>
+    <desc>A sample 60-minute episode of Travel Diaries.</desc>
+  </programme>
+  <programme start="20261130013000 -0600" stop="20261130020000 -0600" channel="test.bipbop">
+    <title>Science Today</title>
+    <desc>A sample 30-minute episode of Science Today.</desc>
+  </programme>
+  <programme start="20261130020000 -0600" stop="20261130023000 -0600" channel="test.bipbop">
+    <title>Late Talk</title>
+    <desc>A sample 30-minute episode of Late Talk.</desc>
+  </programme>
+  <programme start="20261130023000 -0600" stop="20261130040000 -0600" channel="test.bipbop">
+    <title>World Football</title>
+    <desc>A sample 90-minute episode of World Football.</desc>
+  </programme>
+  <programme start="20261130040000 -0600" stop="20261130050000 -0600" channel="test.bipbop">
+    <title>Retro Cinema</title>
+    <desc>A sample 60-minute episode of Retro Cinema.</desc>
+  </programme>
+  <programme start="20261130050000 -0600" stop="20261130070000 -0600" channel="test.bipbop">
+    <title>Travel Diaries</title>
+    <desc>A sample 120-minute episode of Travel Diaries.</desc>
+  </programme>
+  <programme start="20261130070000 -0600" stop="20261130083000 -0600" channel="test.bipbop">
+    <title>Morning Report</title>
+    <desc>A sample 90-minute episode of Morning Report.</desc>
+  </programme>
+  <programme start="20261130083000 -0600" stop="20261130103000 -0600" channel="test.bipbop">
+    <title>Comedy Club</title>
+    <desc>A sample 120-minute episode of Comedy Club.</desc>
+  </programme>
+  <programme start="20261128100000 -0600" stop="20261128113000 -0600" channel="test.mux">
+    <title>Nature Hour</title>
+    <desc>A sample 90-minute episode of Nature Hour.</desc>
+  </programme>
+  <programme start="20261128113000 -0600" stop="20261128120000 -0600" channel="test.mux">
+    <title>Late Talk</title>
+    <desc>A sample 30-minute episode of Late Talk.</desc>
+  </programme>
+  <programme start="20261128120000 -0600" stop="20261128123000 -0600" channel="test.mux">
+    <title>Weather Watch</title>
+    <desc>A sample 30-minute episode of Weather Watch.</desc>
+  </programme>
+  <programme start="20261128123000 -0600" stop="20261128130000 -0600" channel="test.mux">
+    <title>Nature Hour</title>
+    <desc>A sample 30-minute episode of Nature Hour.</desc>
+  </programme>
+  <programme start="20261128130000 -0600" stop="20261128133000 -0600" channel="test.mux">
+    <title>Travel Diaries</title>
+    <desc>A sample 30-minute episode of Travel Diaries.</desc>
+  </programme>
+  <programme start="20261128133000 -0600" stop="20261128143000 -0600" channel="test.mux">
+    <title>Comedy Club</title>
+    <desc>A sample 60-minute episode of Comedy Club.</desc>
+  </programme>
+  <programme start="20261128143000 -0600" stop="20261128160000 -0600" channel="test.mux">
+    <title>Night Jazz</title>
+    <desc>A sample 90-minute episode of Night Jazz.</desc>
+  </programme>
+  <programme start="20261128160000 -0600" stop="20261128173000 -0600" channel="test.mux">
+    <title>Retro Cinema</title>
+    <desc>A sample 90-minute episode of Retro Cinema.</desc>
+  </programme>
+  <programme start="20261128173000 -0600" stop="20261128183000 -0600" channel="test.mux">
+    <title>Comedy Club</title>
+    <desc>A sample 60-minute episode of Comedy Club.</desc>
+  </programme>
+  <programme start="20261128183000 -0600" stop="20261128193000 -0600" channel="test.mux">
+    <title>Morning Report</title>
+    <desc>A sample 60-minute episode of Morning Report.</desc>
+  </programme>
+  <programme start="20261128193000 -0600" stop="20261128203000 -0600" channel="test.mux">
+    <title>Comedy Club</title>
+    <desc>A sample 60-minute episode of Comedy Club.</desc>
+  </programme>
+  <programme start="20261128203000 -0600" stop="20261128210000 -0600" channel="test.mux">
+    <title>City Kitchen</title>
+    <desc>A sample 30-minute episode of City Kitchen.</desc>
+  </programme>
+  <programme start="20261128210000 -0600" stop="20261128213000 -0600" channel="test.mux">
+    <title>Morning Report</title>
+    <desc>A sample 30-minute episode of Morning Report.</desc>
+  </programme>
+  <programme start="20261128213000 -0600" stop="20261128220000 -0600" channel="test.mux">
+    <title>Travel Diaries</title>
+    <desc>A sample 30-minute episode of Travel Diaries.</desc>
+  </programme>
+  <programme start="20261128220000 -0600" stop="20261128230000 -0600" channel="test.mux">
+    <title>Nature Hour</title>
+    <desc>A sample 60-minute episode of Nature Hour.</desc>
+  </programme>
+  <programme start="20261128230000 -0600" stop="20261129010000 -0600" channel="test.mux">
+    <title>Nature Hour</title>
+    <desc>A sample 120-minute episode of Nature Hour.</desc>
+  </programme>
+  <programme start="20261129010000 -0600" stop="20261129013000 -0600" channel="test.mux">
+    <title>Retro Cinema</title>
+    <desc>A sample 30-minute episode of Retro Cinema.</desc>
+  </programme>
+  <programme start="20261129013000 -0600" stop="20261129020000 -0600" channel="test.mux">
+    <title>Weather Watch</title>
+    <desc>A sample 30-minute episode of Weather Watch.</desc>
+  </programme>
+  <programme start="20261129020000 -0600" stop="20261129033000 -0600" channel="test.mux">
+    <title>Morning Report</title>
+    <desc>A sample 90-minute episode of Morning Report.</desc>
+  </programme>
+  <programme start="20261129033000 -0600" stop="20261129040000 -0600" channel="test.mux">
+    <title>History Files</title>
+    <desc>A sample 30-minute episode of History Files.</desc>
+  </programme>
+  <programme start="20261129040000 -0600" stop="20261129060000 -0600" channel="test.mux">
+    <title>City Kitchen</title>
+    <desc>A sample 120-minute episode of City Kitchen.</desc>
+  </programme>
+  <programme start="20261129060000 -0600" stop="20261129080000 -0600" channel="test.mux">
+    <title>History Files</title>
+    <desc>A sample 120-minute episode of History Files.</desc>
+  </programme>
+  <programme start="20261129080000 -0600" stop="20261129083000 -0600" channel="test.mux">
+    <title>World Football</title>
+    <desc>A sample 30-minute episode of World Football.</desc>
+  </programme>
+  <programme start="20261129083000 -0600" stop="20261129093000 -0600" channel="test.mux">
+    <title>Travel Diaries</title>
+    <desc>A sample 60-minute episode of Travel Diaries.</desc>
+  </programme>
+  <programme start="20261129093000 -0600" stop="20261129100000 -0600" channel="test.mux">
+    <title>Retro Cinema</title>
+    <desc>A sample 30-minute episode of Retro Cinema.</desc>
+  </programme>
+  <programme start="20261129100000 -0600" stop="20261129103000 -0600" channel="test.mux">
+    <title>Morning Report</title>
+    <desc>A sample 30-minute episode of Morning Report.</desc>
+  </programme>
+  <programme start="20261129103000 -0600" stop="20261129110000 -0600" channel="test.mux">
+    <title>Comedy Club</title>
+    <desc>A sample 30-minute episode of Comedy Club.</desc>
+  </programme>
+  <programme start="20261129110000 -0600" stop="20261129130000 -0600" channel="test.mux">
+    <title>Weather Watch</title>
+    <desc>A sample 120-minute episode of Weather Watch.</desc>
+  </programme>
+  <programme start="20261129130000 -0600" stop="20261129133000 -0600" channel="test.mux">
+    <title>History Files</title>
+    <desc>A sample 30-minute episode of History Files.</desc>
+  </programme>
+  <programme start="20261129133000 -0600" stop="20261129140000 -0600" channel="test.mux">
+    <title>Retro Cinema</title>
+    <desc>A sample 30-minute episode of Retro Cinema.</desc>
+  </programme>
+  <programme start="20261129140000 -0600" stop="20261129150000 -0600" channel="test.mux">
+    <title>World Football</title>
+    <desc>A sample 60-minute episode of World Football.</desc>
+  </programme>
+  <programme start="20261129150000 -0600" stop="20261129163000 -0600" channel="test.mux">
+    <title>Nature Hour</title>
+    <desc>A sample 90-minute episode of Nature Hour.</desc>
+  </programme>
+  <programme start="20261129163000 -0600" stop="20261129173000 -0600" channel="test.mux">
+    <title>Science Today</title>
+    <desc>A sample 60-minute episode of Science Today.</desc>
+  </programme>
+  <programme start="20261129173000 -0600" stop="20261129193000 -0600" channel="test.mux">
+    <title>Late Talk</title>
+    <desc>A sample 120-minute episode of Late Talk.</desc>
+  </programme>
+  <programme start="20261129193000 -0600" stop="20261129203000 -0600" channel="test.mux">
+    <title>Comedy Club</title>
+    <desc>A sample 60-minute episode of Comedy Club.</desc>
+  </programme>
+  <programme start="20261129203000 -0600" stop="20261129213000 -0600" channel="test.mux">
+    <title>World Football</title>
+    <desc>A sample 60-minute episode of World Football.</desc>
+  </programme>
+  <programme start="20261129213000 -0600" stop="20261129233000 -0600" channel="test.mux">
+    <title>Weather Watch</title>
+    <desc>A sample 120-minute episode of Weather Watch.</desc>
+  </programme>
+  <programme start="20261129233000 -0600" stop="20261130000000 -0600" channel="test.mux">
+    <title>Nature Hour</title>
+    <desc>A sample 30-minute episode of Nature Hour.</desc>
+  </programme>
+  <programme start="20261130000000 -0600" stop="20261130003000 -0600" channel="test.mux">
+    <title>City Kitchen</title>
+    <desc>A sample 30-minute episode of City Kitchen.</desc>
+  </programme>
+  <programme start="20261130003000 -0600" stop="20261130023000 -0600" channel="test.mux">
+    <title>Night Jazz</title>
+    <desc>A sample 120-minute episode of Night Jazz.</desc>
+  </programme>
+  <programme start="20261130023000 -0600" stop="20261130033000 -0600" channel="test.mux">
+    <title>Travel Diaries</title>
+    <desc>A sample 60-minute episode of Travel Diaries.</desc>
+  </programme>
+  <programme start="20261130033000 -0600" stop="20261130043000 -0600" channel="test.mux">
+    <title>Nature Hour</title>
+    <desc>A sample 60-minute episode of Nature Hour.</desc>
+  </programme>
+  <programme start="20261130043000 -0600" stop="20261130063000 -0600" channel="test.mux">
+    <title>Comedy Club</title>
+    <desc>A sample 120-minute episode of Comedy Club.</desc>
+  </programme>
+  <programme start="20261130063000 -0600" stop="20261130083000 -0600" channel="test.mux">
+    <title>City Kitchen</title>
+    <desc>A sample 120-minute episode of City Kitchen.</desc>
+  </programme>
+  <programme start="20261130083000 -0600" stop="20261130093000 -0600" channel="test.mux">
+    <title>World Football</title>
+    <desc>A sample 60-minute episode of World Football.</desc>
+  </programme>
+  <programme start="20261130093000 -0600" stop="20261130103000 -0600" channel="test.mux">
+    <title>Comedy Club</title>
+    <desc>A sample 60-minute episode of Comedy Club.</desc>
+  </programme>
+  <programme start="20261128103000 -0600" stop="20261128120000 -0600" channel="test.unified">
+    <title>Retro Cinema</title>
+    <desc>A sample 90-minute episode of Retro Cinema.</desc>
+  </programme>
+  <programme start="20261128120000 -0600" stop="20261128130000 -0600" channel="test.unified">
+    <title>World Football</title>
+    <desc>A sample 60-minute episode of World Football.</desc>
+  </programme>
+  <programme start="20261128130000 -0600" stop="20261128143000 -0600" channel="test.unified">
+    <title>City Kitchen</title>
+    <desc>A sample 90-minute episode of City Kitchen.</desc>
+  </programme>
+  <programme start="20261128143000 -0600" stop="20261128163000 -0600" channel="test.unified">
+    <title>Travel Diaries</title>
+    <desc>A sample 120-minute episode of Travel Diaries.</desc>
+  </programme>
+  <programme start="20261128163000 -0600" stop="20261128170000 -0600" channel="test.unified">
+    <title>Retro Cinema</title>
+    <desc>A sample 30-minute episode of Retro Cinema.</desc>
+  </programme>
+  <programme start="20261128170000 -0600" stop="20261128173000 -0600" channel="test.unified">
+    <title>History Files</title>
+    <desc>A sample 30-minute episode of History Files.</desc>
+  </programme>
+  <programme start="20261128173000 -0600" stop="20261128183000 -0600" channel="test.unified">
+    <title>Morning Report</title>
+    <desc>A sample 60-minute episode of Morning Report.</desc>
+  </programme>
+  <programme start="20261128183000 -0600" stop="20261128193000 -0600" channel="test.unified">
+    <title>Weather Watch</title>
+    <desc>A sample 60-minute episode of Weather Watch.</desc>
+  </programme>
+  <programme start="20261128193000 -0600" stop="20261128213000 -0600" channel="test.unified">
+    <title>Weather Watch</title>
+    <desc>A sample 120-minute episode of Weather Watch.</desc>
+  </programme>
+  <programme start="20261128213000 -0600" stop="20261128233000 -0600" channel="test.unified">
+    <title>Comedy Club</title>
+    <desc>A sample 120-minute episode of Comedy Club.</desc>
+  </programme>
+  <programme start="20261128233000 -0600" stop="20261129003000 -0600" channel="test.unified">
+    <title>History Files</title>
+    <desc>A sample 60-minute episode of History Files.</desc>
+  </programme>
+  <programme start="20261129003000 -0600" stop="20261129023000 -0600" channel="test.unified">
+    <title>Nature Hour</title>
+    <desc>A sample 120-minute episode of Nature Hour.</desc>
+  </programme>
+  <programme start="20261129023000 -0600" stop="20261129033000 -0600" channel="test.unified">
+    <title>City Kitchen</title>
+    <desc>A sample 60-minute episode of City Kitchen.</desc>
+  </programme>
+  <programme start="20261129033000 -0600" stop="20261129043000 -0600" channel="test.unified">
+    <title>World Football</title>
+    <desc>A sample 60-minute episode of World Football.</desc>
+  </programme>
+  <programme start="20261129043000 -0600" stop="20261129060000 -0600" channel="test.unified">
+    <title>Nature Hour</title>
+    <desc>A sample 90-minute episode of Nature Hour.</desc>
+  </programme>
+  <programme start="20261129060000 -0600" stop="20261129073000 -0600" channel="test.unified">
+    <title>Science Today</title>
+    <desc>A sample 90-minute episode of Science Today.</desc>
+  </programme>
+  <programme start="20261129073000 -0600" stop="20261129083000 -0600" channel="test.unified">
+    <title>Night Jazz</title>
+    <desc>A sample 60-minute episode of Night Jazz.</desc>
+  </programme>
+  <programme start="20261129083000 -0600" stop="20261129090000 -0600" channel="test.unified">
+    <title>World Football</title>
+    <desc>A sample 30-minute episode of World Football.</desc>
+  </programme>
+  <programme start="20261129090000 -0600" stop="20261129103000 -0600" channel="test.unified">
+    <title>World Football</title>
+    <desc>A sample 90-minute episode of World Football.</desc>
+  </programme>
+  <programme start="20261129103000 -0600" stop="20261129110000 -0600" channel="test.unified">
+    <title>Comedy Club</title>
+    <desc>A sample 30-minute episode of Comedy Club.</desc>
+  </programme>
+  <programme start="20261129110000 -0600" stop="20261129113000 -0600" channel="test.unified">
+    <title>Morning Report</title>
+    <desc>A sample 30-minute episode of Morning Report.</desc>
+  </programme>
+  <programme start="20261129113000 -0600" stop="20261129120000 -0600" channel="test.unified">
+    <title>Retro Cinema</title>
+    <desc>A sample 30-minute episode of Retro Cinema.</desc>
+  </programme>
+  <programme start="20261129120000 -0600" stop="20261129123000 -0600" channel="test.unified">
+    <title>Retro Cinema</title>
+    <desc>A sample 30-minute episode of Retro Cinema.</desc>
+  </programme>
+  <programme start="20261129123000 -0600" stop="20261129130000 -0600" channel="test.unified">
+    <title>History Files</title>
+    <desc>A sample 30-minute episode of History Files.</desc>
+  </programme>
+  <programme start="20261129130000 -0600" stop="20261129140000 -0600" channel="test.unified">
+    <title>Science Today</title>
+    <desc>A sample 60-minute episode of Science Today.</desc>
+  </programme>
+  <programme start="20261129140000 -0600" stop="20261129150000 -0600" channel="test.unified">
+    <title>Weather Watch</title>
+    <desc>A sample 60-minute episode of Weather Watch.</desc>
+  </programme>
+  <programme start="20261129150000 -0600" stop="20261129160000 -0600" channel="test.unified">
+    <title>Comedy Club</title>
+    <desc>A sample 60-minute episode of Comedy Club.</desc>
+  </programme>
+  <programme start="20261129160000 -0600" stop="20261129170000 -0600" channel="test.unified">
+    <title>History Files</title>
+    <desc>A sample 60-minute episode of History Files.</desc>
+  </programme>
+  <programme start="20261129170000 -0600" stop="20261129173000 -0600" channel="test.unified">
+    <title>City Kitchen</title>
+    <desc>A sample 30-minute episode of City Kitchen.</desc>
+  </programme>
+  <programme start="20261129173000 -0600" stop="20261129193000 -0600" channel="test.unified">
+    <title>Travel Diaries</title>
+    <desc>A sample 120-minute episode of Travel Diaries.</desc>
+  </programme>
+  <programme start="20261129193000 -0600" stop="20261129203000 -0600" channel="test.unified">
+    <title>Science Today</title>
+    <desc>A sample 60-minute episode of Science Today.</desc>
+  </programme>
+  <programme start="20261129203000 -0600" stop="20261129223000 -0600" channel="test.unified">
+    <title>Morning Report</title>
+    <desc>A sample 120-minute episode of Morning Report.</desc>
+  </programme>
+  <programme start="20261129223000 -0600" stop="20261129233000 -0600" channel="test.unified">
+    <title>History Files</title>
+    <desc>A sample 60-minute episode of History Files.</desc>
+  </programme>
+  <programme start="20261129233000 -0600" stop="20261130000000 -0600" channel="test.unified">
+    <title>Comedy Club</title>
+    <desc>A sample 30-minute episode of Comedy Club.</desc>
+  </programme>
+  <programme start="20261130000000 -0600" stop="20261130020000 -0600" channel="test.unified">
+    <title>History Files</title>
+    <desc>A sample 120-minute episode of History Files.</desc>
+  </programme>
+  <programme start="20261130020000 -0600" stop="20261130023000 -0600" channel="test.unified">
+    <title>Retro Cinema</title>
+    <desc>A sample 30-minute episode of Retro Cinema.</desc>
+  </programme>
+  <programme start="20261130023000 -0600" stop="20261130033000 -0600" channel="test.unified">
+    <title>Morning Report</title>
+    <desc>A sample 60-minute episode of Morning Report.</desc>
+  </programme>
+  <programme start="20261130033000 -0600" stop="20261130053000 -0600" channel="test.unified">
+    <title>Science Today</title>
+    <desc>A sample 120-minute episode of Science Today.</desc>
+  </programme>
+  <programme start="20261130053000 -0600" stop="20261130070000 -0600" channel="test.unified">
+    <title>Travel Diaries</title>
+    <desc>A sample 90-minute episode of Travel Diaries.</desc>
+  </programme>
+  <programme start="20261130070000 -0600" stop="20261130090000 -0600" channel="test.unified">
+    <title>Retro Cinema</title>
+    <desc>A sample 120-minute episode of Retro Cinema.</desc>
+  </programme>
+  <programme start="20261130090000 -0600" stop="20261130110000 -0600" channel="test.unified">
+    <title>Weather Watch</title>
+    <desc>A sample 120-minute episode of Weather Watch.</desc>
+  </programme>
+</tv>

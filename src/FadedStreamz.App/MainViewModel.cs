@@ -1,0 +1,432 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Net.Http;
+using System.Windows;
+using System.Windows.Data;
+using System.Windows.Threading;
+using FadedStreamz.Core;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using LibVLCSharp.Shared;
+
+namespace FadedStreamz.App;
+
+public partial class MainViewModel : ObservableObject, IDisposable
+{
+    private readonly LibVLC _libVlc = new("--no-video-title-show");
+    private readonly HttpClient _http = new() { Timeout = TimeSpan.FromMinutes(3) };
+    private readonly SourceLoader _loader;
+    private readonly AppSettings _settings = AppSettings.Load();
+    private readonly DispatcherTimer _guideTimer = new() { Interval = TimeSpan.FromSeconds(30) };
+    private List<ChannelItem> _channels = [];
+    private EpgIndex _guide = EpgIndex.Empty;
+
+    public MediaPlayer Player { get; }
+    public ObservableCollection<CategoryItem> Categories { get; } = [];
+    private readonly CategoryItem _allCategory = new(CategoryKind.All, "All channels", "▦");
+    private readonly CategoryItem _favoritesCategory = new(CategoryKind.Favorites, "Favorites", "★");
+
+    /// <summary>True while the sidebar shows the category list; false while it shows a category's channels.</summary>
+    [ObservableProperty] private bool _isBrowsingCategories = true;
+
+    /// <summary>The category whose channels are listed (and shown in the guide).</summary>
+    [ObservableProperty] private CategoryItem? _activeCategory;
+
+    /// <summary>Bound to the category list's selection; picking one opens it.</summary>
+    [ObservableProperty] private CategoryItem? _selectedCategory;
+
+    [ObservableProperty] private ICollectionView? _channelsView;
+    [ObservableProperty] private string _playlistSource;
+    [ObservableProperty] private string _guideSource;
+    [ObservableProperty] private string _xtreamServer = "";
+    [ObservableProperty] private string _xtreamUsername = "";
+    [ObservableProperty] private string _searchText = "";
+    [ObservableProperty] private ChannelItem? _selectedChannel;
+    [ObservableProperty] private ChannelItem? _playingChannel;
+    [ObservableProperty] private string _status = "Add a playlist to get started.";
+    [ObservableProperty] private bool _isSetupOpen;
+    [ObservableProperty] private int _volume;
+    [ObservableProperty] private bool _isMuted;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(LoadCommand))]
+    private bool _isBusy;
+
+    // ---------- Guide grid state ----------
+
+    private static readonly TimeSpan GuideSpan = TimeSpan.FromHours(24);
+    private const double PixelsPerMinute = 5; // 30 minutes = 150 px
+    private double _guideViewportWidth;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPlayerVisible))]
+    private bool _isGuideVisible;
+
+    /// <summary>The video area shows when neither the guide nor the Recordings page is open.</summary>
+    public bool IsPlayerVisible => !IsGuideVisible && !IsRecordingsVisible && !IsLibraryVisible;
+    [ObservableProperty] private GuideLayout _guideLayout = GuideLayout.Around(DateTimeOffset.Now, GuideSpan, PixelsPerMinute);
+    [ObservableProperty] private IReadOnlyList<TimeTick> _guideTicks = [];
+    [ObservableProperty] private double _guideScrollMax;
+    [ObservableProperty] private double _nowLineX;
+    [ObservableProperty] private GuideBlockItem? _selectedBlock;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(GuideShift))]
+    private double _guideOffset;
+
+    /// <summary>How far the programme strips are shifted left by horizontal scrolling.</summary>
+    public double GuideShift => -GuideOffset;
+
+    public bool HasGuide => _guide.ChannelCount > 0;
+
+    public MainViewModel()
+    {
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("FadedStreamz/0.1");
+        _loader = new SourceLoader(_http);
+
+        Player = new MediaPlayer(_libVlc);
+        Player.Playing += (_, _) => ThreadPool.QueueUserWorkItem(_ => OnPlayerPlaying());
+        Player.Paused += (_, _) => OnUi(() => IsPaused = true);
+        Player.Playing += (_, _) => OnUi(() => IsPaused = false);
+        Player.EncounteredError += (_, _) => OnUi(() => Status = "Stream failed to play. The channel may be offline.");
+
+        _playlistSource = _settings.PlaylistSource;
+        _guideSource = _settings.GuideSource;
+        _volume = _settings.Volume;
+        IsSetupOpen = string.IsNullOrWhiteSpace(_playlistSource);
+
+        _guideTimer.Tick += (_, _) => RefreshGuide();
+        _guideTimer.Start();
+
+        InitRecordings();
+        InitPlayback();
+    }
+
+    /// <summary>Called once the window is shown: reloads the saved playlist.</summary>
+    public async Task StartAsync(IReadOnlyList<string> args)
+    {
+        // Optional: FadedStreamz.App.exe --playlist <url|file> --epg <url|file> --show-guide
+        for (var i = 0; i < args.Count; i++)
+        {
+            switch (args[i])
+            {
+                case "--playlist" when i + 1 < args.Count: PlaylistSource = args[++i]; break;
+                case "--epg" when i + 1 < args.Count: GuideSource = args[++i]; break;
+                case "--show-guide": IsGuideVisible = true; break;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(PlaylistSource)) return;
+        await LoadAsync();
+        var last = _channels.FirstOrDefault(c => c.StreamUrl == _settings.LastChannelUrl);
+        if (last is not null) SelectedChannel = last;
+    }
+
+    // ---------- Loading ----------
+
+    private bool CanLoad() => !IsBusy;
+
+    [RelayCommand(CanExecute = nameof(CanLoad))]
+    private async Task LoadAsync()
+    {
+        if (string.IsNullOrWhiteSpace(PlaylistSource))
+        {
+            Status = "Enter a playlist URL or choose a file.";
+            IsSetupOpen = true;
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            Status = "Loading playlist…";
+            var all = await _loader.LoadPlaylistAsync(PlaylistSource);
+
+            // Movies and series in the playlist go to their own sections, not the live channel list.
+            var (channels, playlistLibrary) = PlaylistLibrary.Split(all);
+            SetupLibrary(playlistLibrary);
+
+            var favorites = _settings.Favorites.ToHashSet();
+            _channels = channels.Select(c => new ChannelItem(c) { IsFavorite = favorites.Contains(c.StreamUrl) }).ToList();
+
+            var view = CollectionViewSource.GetDefaultView(_channels);
+            view.Filter = Filter;
+            ChannelsView = view;
+            RebuildCategories();
+            ApplyGuideLayout(GuideLayout.Around(DateTimeOffset.Now, GuideSpan, PixelsPerMinute), jumpToNow: true);
+
+            _settings.PlaylistSource = PlaylistSource.Trim();
+            _settings.GuideSource = GuideSource.Trim();
+            _settings.Save();
+            IsSetupOpen = false;
+            Status = $"{_channels.Count:N0} channels loaded.";
+
+            if (!string.IsNullOrWhiteSpace(GuideSource))
+            {
+                Status = $"{_channels.Count:N0} channels loaded. Loading TV guide…";
+                _guide = await _loader.LoadGuideAsync(GuideSource);
+                OnPropertyChanged(nameof(HasGuide));
+                ApplyGuideLayout(GuideLayout.Around(DateTimeOffset.Now, GuideSpan, PixelsPerMinute), jumpToNow: true);
+                RefreshGuide();
+                Status = $"{_channels.Count:N0} channels · guide data for {_guide.ChannelCount:N0}.";
+            }
+        }
+        catch (Exception ex)
+        {
+            Status = $"Couldn't load: {ex.Message}";
+            IsSetupOpen = true;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    /// <summary>Fills the playlist and guide fields from an Xtream Codes login.</summary>
+    public void ApplyXtream(string password)
+    {
+        if (string.IsNullOrWhiteSpace(XtreamServer) || string.IsNullOrWhiteSpace(XtreamUsername))
+        {
+            Status = "Enter the server address and username.";
+            return;
+        }
+
+        var server = XtreamServer.Contains("://") ? XtreamServer : "http://" + XtreamServer;
+        var account = new XtreamAccount(server, XtreamUsername, password);
+        PlaylistSource = account.PlaylistUrl;
+        GuideSource = account.GuideUrl;
+        LoadCommand.Execute(null);
+    }
+
+    /// <summary>Builds the category list: All, Favorites, each playlist group (in playlist order), then Uncategorized.</summary>
+    private void RebuildCategories()
+    {
+        Categories.Clear();
+
+        _allCategory.Count = _channels.Count;
+        _favoritesCategory.Count = _channels.Count(c => c.IsFavorite);
+        Categories.Add(_allCategory);
+        Categories.Add(_favoritesCategory);
+
+        // Providers usually order their groups deliberately (e.g. by country or genre), so keep their order.
+        foreach (var group in _channels.Where(c => c.Group is not null).GroupBy(c => c.Group!))
+            Categories.Add(new CategoryItem(CategoryKind.Group, group.Key, Initial(group.Key), group.Key) { Count = group.Count() });
+
+        var ungrouped = _channels.Count(c => c.Group is null);
+        if (ungrouped > 0 && ungrouped < _channels.Count)
+            Categories.Add(new CategoryItem(CategoryKind.Uncategorized, "Uncategorized", "?") { Count = ungrouped });
+
+        ActiveCategory = _allCategory;
+        SelectedCategory = null;
+        IsBrowsingCategories = true;
+    }
+
+    private static string Initial(string name)
+    {
+        var letter = name.FirstOrDefault(char.IsLetterOrDigit);
+        return letter == default ? "#" : char.ToUpperInvariant(letter).ToString();
+    }
+
+    private void RefreshGuide()
+    {
+        var now = DateTimeOffset.Now;
+        foreach (var c in _channels) c.UpdateGuide(_guide, now);
+
+        // Slide the grid forward once "now" is well past its left edge, keeping the view where it was.
+        var layout = GuideLayout;
+        if (now - layout.Start > TimeSpan.FromHours(2))
+        {
+            var next = GuideLayout.Around(now - TimeSpan.FromMinutes(30), GuideSpan, PixelsPerMinute);
+            var shift = layout.X(next.Start);
+            ApplyGuideLayout(next, jumpToNow: false);
+            GuideOffset = Math.Max(0, GuideOffset - shift);
+        }
+        else
+        {
+            ApplyGuideLayout(layout, jumpToNow: false); // refreshes which programme is highlighted as "on now"
+        }
+    }
+
+    private void ApplyGuideLayout(GuideLayout layout, bool jumpToNow)
+    {
+        GuideLayout = layout;
+        GuideTicks = layout.Ticks(TimeSpan.FromMinutes(30));
+        foreach (var c in _channels) c.SetGuideLayout(_guide, layout, IsProgrammeScheduled);
+        UpdateGuideScroll();
+        if (jumpToNow) GuideJumpToNow();
+        UpdateNowLine();
+    }
+
+    /// <summary>Called by the window when the visible width of the guide's programme area changes.</summary>
+    public void SetGuideViewportWidth(double width)
+    {
+        _guideViewportWidth = width;
+        UpdateGuideScroll();
+    }
+
+    private void UpdateGuideScroll()
+    {
+        GuideScrollMax = Math.Max(0, GuideLayout.TotalWidth - _guideViewportWidth);
+        GuideOffset = Math.Clamp(GuideOffset, 0, GuideScrollMax);
+    }
+
+    private void UpdateNowLine() => NowLineX = GuideLayout.X(DateTimeOffset.Now) - GuideOffset;
+
+    partial void OnGuideOffsetChanged(double value) => UpdateNowLine();
+
+    public void ScrollGuide(double pixels) =>
+        GuideOffset = Math.Clamp(GuideOffset + pixels, 0, GuideScrollMax);
+
+    [RelayCommand]
+    private void GuideJumpToNow() =>
+        GuideOffset = Math.Clamp(GuideLayout.X(DateTimeOffset.Now) - 30 * PixelsPerMinute, 0, GuideScrollMax);
+
+    [RelayCommand]
+    private void SelectBlock(GuideBlockItem? block) => SelectedBlock = block;
+
+    /// <summary>Tunes to a channel from the guide and switches back to the player.</summary>
+    [RelayCommand]
+    private void WatchChannel(ChannelItem? item)
+    {
+        if (item is null) return;
+        if (SelectedChannel == item && PlayingChannel == item) { IsGuideVisible = false; return; }
+        SelectedChannel = item;
+        IsGuideVisible = false;
+    }
+
+    partial void OnIsGuideVisibleChanged(bool value)
+    {
+        if (value)
+        {
+            IsRecordingsVisible = false;
+            Section = LibrarySection.Live; // the guide is for live TV
+        }
+        if (value && !HasGuide)
+            Status = "No TV guide loaded. Add an XMLTV guide in ⚙ settings to fill the grid.";
+    }
+
+    // ---------- Filtering ----------
+
+    partial void OnSelectedCategoryChanged(CategoryItem? value)
+    {
+        if (value is null) return;
+        ActiveCategory = value;
+        IsBrowsingCategories = false;
+    }
+
+    partial void OnActiveCategoryChanged(CategoryItem? value) => ChannelsView?.Refresh();
+
+    [RelayCommand]
+    private void BackToCategories()
+    {
+        SearchText = "";
+        SelectedCategory = null; // so the same category can be picked again
+        IsBrowsingCategories = true;
+    }
+
+    partial void OnSearchTextChanged(string value)
+    {
+        if (Section != LibrarySection.Live)
+        {
+            LibraryView?.Refresh();
+            return;
+        }
+
+        // Searching from the category list searches every channel.
+        if (!string.IsNullOrWhiteSpace(value) && IsBrowsingCategories && _channels.Count > 0)
+        {
+            ActiveCategory = _allCategory;
+            IsBrowsingCategories = false;
+        }
+        ChannelsView?.Refresh();
+    }
+
+    private bool Filter(object o)
+    {
+        var item = (ChannelItem)o;
+        if (ActiveCategory is not null && !ActiveCategory.Includes(item)) return false;
+        return string.IsNullOrWhiteSpace(SearchText)
+               || item.Name.Contains(SearchText.Trim(), StringComparison.CurrentCultureIgnoreCase)
+               || (item.NowTitle?.Contains(SearchText.Trim(), StringComparison.CurrentCultureIgnoreCase) ?? false);
+    }
+
+    [RelayCommand]
+    private void ToggleFavorite(ChannelItem? item)
+    {
+        if (item is null) return;
+        item.IsFavorite = !item.IsFavorite;
+        if (item.IsFavorite) _settings.Favorites.Add(item.StreamUrl);
+        else _settings.Favorites.Remove(item.StreamUrl);
+        _settings.Save();
+        _favoritesCategory.Count += item.IsFavorite ? 1 : -1;
+        if (ActiveCategory == _favoritesCategory) ChannelsView?.Refresh();
+    }
+
+    // ---------- Playback ----------
+
+    partial void OnSelectedChannelChanged(ChannelItem? value)
+    {
+        if (value is not null) Play(value);
+    }
+
+    private void Play(ChannelItem item)
+    {
+        if (!Uri.TryCreate(item.StreamUrl, UriKind.Absolute, out var uri))
+        {
+            Status = $"“{item.Name}” has an invalid stream address.";
+            return;
+        }
+
+        BeforeMediaChange(onDemandUrl: null);
+        using var media = new Media(_libVlc, uri, ":network-caching=1500");
+        Player.Play(media);
+        PlayingChannel = item;
+        Status = $"Playing {item.Name}";
+        _settings.LastChannelUrl = item.StreamUrl;
+        _settings.Save();
+    }
+
+    [RelayCommand]
+    private void Stop()
+    {
+        BeforeMediaChange(onDemandUrl: null);
+        ThreadPool.QueueUserWorkItem(_ => Player.Stop()); // Stop() can block; keep the UI responsive
+        PlayingChannel = null;
+        SelectedChannel = null;
+        Status = "Stopped.";
+    }
+
+    [RelayCommand]
+    private void Mute() => IsMuted = !IsMuted;
+
+    partial void OnIsMutedChanged(bool value) => Player.Mute = value;
+
+    partial void OnVolumeChanged(int value)
+    {
+        Player.Volume = value;
+        _settings.Volume = value;
+    }
+
+    /// <summary>Moves to the previous/next channel in the current (filtered) list.</summary>
+    public void Zap(int direction)
+    {
+        var visible = ChannelsView?.Cast<ChannelItem>().ToList();
+        if (visible is null || visible.Count == 0) return;
+        var index = SelectedChannel is null ? -1 : visible.IndexOf(SelectedChannel);
+        SelectedChannel = visible[(index + direction + visible.Count) % visible.Count];
+    }
+
+    private static void OnUi(Action action) => Application.Current?.Dispatcher.BeginInvoke(action);
+
+    public void Dispose()
+    {
+        _guideTimer.Stop();
+        BeforeMediaChange(onDemandUrl: null); // remembers where a movie/episode was stopped
+        ShutdownRecordings();
+        _settings.Save();
+        Player.Stop();
+        Player.Dispose();
+        _libVlc.Dispose();
+        _http.Dispose();
+    }
+}

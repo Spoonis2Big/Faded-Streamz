@@ -1,0 +1,78 @@
+using System.IO;
+using System.Security.Cryptography;
+using System.Text.Json;
+
+namespace FadedStreamz.App;
+
+/// <summary>
+/// Reads and writes JSON files under %AppData%\Faded Streamz, encrypted with Windows DPAPI so only the
+/// current Windows user can read them (stream URLs often contain provider passwords).
+/// </summary>
+internal static class SecureStore
+{
+    private static readonly string Folder = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Faded Streamz");
+
+    /// <summary>The app's folder from before it was renamed to Faded Streamz.</summary>
+    private static readonly string OldFolder = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Airwave");
+
+    private static bool _migrated;
+
+    /// <summary>
+    /// One-time copy of settings, favorites, resume points and the recording schedule from the
+    /// old Airwave folder. Files already in the new folder are never overwritten; the old folder is left as is.
+    /// </summary>
+    private static void MigrateOldData()
+    {
+        if (_migrated) return;
+        _migrated = true;
+        try
+        {
+            if (!Directory.Exists(OldFolder)) return;
+            Directory.CreateDirectory(Folder);
+            foreach (var file in Directory.EnumerateFiles(OldFolder, "*.dat"))
+            {
+                var target = Path.Combine(Folder, Path.GetFileName(file));
+                if (!File.Exists(target)) File.Copy(file, target);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Not fatal: the app just starts with default settings.
+        }
+    }
+
+    public static T? Load<T>(string fileName)
+    {
+        MigrateOldData();
+        try
+        {
+            var path = Path.Combine(Folder, fileName);
+            if (!File.Exists(path)) return default;
+            var json = ProtectedData.Unprotect(File.ReadAllBytes(path), null, DataProtectionScope.CurrentUser);
+            return JsonSerializer.Deserialize<T>(json);
+        }
+        catch (Exception ex) when (ex is IOException or CryptographicException or JsonException or UnauthorizedAccessException)
+        {
+            return default; // corrupt, or written by another Windows user: start fresh
+        }
+    }
+
+    public static void Save<T>(string fileName, T value)
+    {
+        try
+        {
+            Directory.CreateDirectory(Folder);
+            var json = JsonSerializer.SerializeToUtf8Bytes(value);
+            var path = Path.Combine(Folder, fileName);
+            var temp = path + ".tmp";
+            File.WriteAllBytes(temp, ProtectedData.Protect(json, null, DataProtectionScope.CurrentUser));
+            File.Move(temp, path, overwrite: true); // never leave a half-written file behind
+        }
+        catch (Exception ex) when (ex is IOException or CryptographicException or UnauthorizedAccessException)
+        {
+            // Non-fatal: the data just won't persist this time.
+        }
+    }
+}

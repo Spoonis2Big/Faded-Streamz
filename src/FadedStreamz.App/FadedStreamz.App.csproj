@@ -1,0 +1,35 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\FadedStreamz.Core\FadedStreamz.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="LibVLCSharp.WPF" Version="3.10.2" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+    <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" />
+    <PackageReference Include="VirtualizingWrapPanel" Version="2.5.4" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+
+    <!-- Branding: FadedStreamz.exe, shown as "Faded Streamz" in Task Manager and file properties -->
+    <AssemblyName>FadedStreamz</AssemblyName>
+    <RootNamespace>FadedStreamz.App</RootNamespace>
+    <Product>Faded Streamz</Product>
+    <AssemblyTitle>Faded Streamz</AssemblyTitle>
+    <Description>IPTV player for Windows</Description>
+    <ApplicationIcon>Assets\FadedStreamz.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\FadedStreamz.ico" />
+  </ItemGroup>
+
+</Project>

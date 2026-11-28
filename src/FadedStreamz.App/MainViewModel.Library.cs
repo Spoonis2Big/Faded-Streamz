@@ -1,0 +1,265 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows.Data;
+using FadedStreamz.Core;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace FadedStreamz.App;
+
+public enum LibrarySection { Live, Movies, Series }
+
+/// <summary>Movies and Series sections: categories, poster grid, details, seasons and episodes.</summary>
+public partial class MainViewModel
+{
+    private const int RecentlyAddedCount = 100;
+
+    private IVodLibrary? _library;
+    private PlaylistLibrary? _playlistLibrary;
+    private readonly Dictionary<VodKind, VodCatalog> _catalogs = [];
+    private List<VodItem> _libraryItems = [];
+    private HashSet<VodItem> _recentlyAdded = [];
+    private CancellationTokenSource? _detailsCts;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLiveSection), nameof(IsMoviesSection), nameof(IsSeriesSection), nameof(IsVodSection))]
+    private LibrarySection _section;
+
+    public bool IsLiveSection { get => Section == LibrarySection.Live; set { if (value) Section = LibrarySection.Live; } }
+    public bool IsMoviesSection { get => Section == LibrarySection.Movies; set { if (value) Section = LibrarySection.Movies; } }
+    public bool IsSeriesSection { get => Section == LibrarySection.Series; set { if (value) Section = LibrarySection.Series; } }
+    public bool IsVodSection => Section != LibrarySection.Live;
+
+    public ObservableCollection<CategoryItem> VodCategories { get; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LibraryTitle))]
+    private CategoryItem? _activeVodCategory;
+
+    [ObservableProperty] private ICollectionView? _libraryView;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPlayerVisible))]
+    private bool _isLibraryVisible;
+
+    [ObservableProperty] private string? _libraryMessage;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedIsMovie), nameof(SelectedIsSeries))]
+    private VodItem? _selectedVod;
+
+    public bool SelectedIsMovie => SelectedVod?.Kind == VodKind.Movie;
+    public bool SelectedIsSeries => SelectedVod?.Kind == VodKind.Series;
+    [ObservableProperty] private VodDetails? _vodDetails;
+    [ObservableProperty] private bool _isLoadingDetails;
+    [ObservableProperty] private Season? _selectedSeason;
+    [ObservableProperty] private string _playButtonText = "Play";
+
+    public string LibraryTitle => ActiveVodCategory?.Name ?? (Section == LibrarySection.Series ? "Series" : "Movies");
+    public string SectionName => Section == LibrarySection.Series ? "Series" : "Movies";
+
+    public string SearchHint => Section switch
+    {
+        LibrarySection.Movies => "Search movies  (Ctrl+F)",
+        LibrarySection.Series => "Search series  (Ctrl+F)",
+        _ => "Search channels and shows  (Ctrl+F)",
+    };
+
+    /// <summary>
+    /// Called after a playlist loads. An Xtream login gets the full library (posters, plots, seasons)
+    /// from the provider's API; otherwise the playlist's own movie/series entries are used.
+    /// </summary>
+    private void SetupLibrary(PlaylistLibrary playlistLibrary)
+    {
+        _playlistLibrary = playlistLibrary;
+        _library = XtreamAccount.TryParse(PlaylistSource, out var account)
+            ? new XtreamLibrary(_http, account)
+            : playlistLibrary;
+        _catalogs.Clear();
+        if (IsVodSection) _ = ShowCatalogAsync();
+    }
+
+    partial void OnSectionChanged(LibrarySection value)
+    {
+        OnPropertyChanged(nameof(SectionName));
+        OnPropertyChanged(nameof(SearchHint));
+        SearchText = "";
+        if (value == LibrarySection.Live)
+        {
+            IsLibraryVisible = false;
+            SelectedVod = null;
+            return;
+        }
+
+        IsGuideVisible = false;
+        IsRecordingsVisible = false;
+        IsLibraryVisible = true;
+        _ = ShowCatalogAsync();
+    }
+
+    /// <summary>Shows the library again (e.g. after watching something, or clicking the section tab again).</summary>
+    public void ShowLibrary()
+    {
+        if (!IsVodSection) return;
+        IsGuideVisible = false;
+        IsRecordingsVisible = false;
+        IsLibraryVisible = true;
+    }
+
+    partial void OnIsLibraryVisibleChanged(bool value)
+    {
+        if (!value) return;
+        IsGuideVisible = false;
+        IsRecordingsVisible = false;
+    }
+
+    private async Task ShowCatalogAsync()
+    {
+        var section = Section;
+        var kind = section == LibrarySection.Series ? VodKind.Series : VodKind.Movie;
+        var noun = kind == VodKind.Series ? "series" : "movies";
+
+        VodCategories.Clear();
+        LibraryView = null;
+        SelectedVod = null;
+        ActiveVodCategory = null;
+
+        if (_library is null)
+        {
+            LibraryMessage = "Load a playlist or sign in with an Xtream Codes account (⚙) to see movies and series.";
+            return;
+        }
+
+        VodCatalog catalog;
+        if (!_catalogs.TryGetValue(kind, out catalog!))
+        {
+            LibraryMessage = $"Loading {noun}…";
+            try
+            {
+                catalog = await _library.LoadAsync(kind);
+                if (catalog.Items.Count == 0 && _library is XtreamLibrary && _playlistLibrary is { IsEmpty: false })
+                    catalog = await _playlistLibrary.LoadAsync(kind);
+            }
+            catch (Exception ex)
+            {
+                // The provider's API may be blocked or not Xtream after all: fall back to the playlist's entries.
+                if (_playlistLibrary is { IsEmpty: false } && _library is XtreamLibrary)
+                    catalog = await _playlistLibrary.LoadAsync(kind);
+                else
+                {
+                    if (Section == section) LibraryMessage = $"Couldn't load {noun}: {ex.Message}";
+                    return;
+                }
+            }
+            _catalogs[kind] = catalog;
+        }
+
+        if (Section != section) return; // the user switched sections while this was loading
+
+        _libraryItems = catalog.Items.ToList();
+        _recentlyAdded = _libraryItems.Where(i => i.Added is not null)
+            .OrderByDescending(i => i.Added).Take(RecentlyAddedCount).ToHashSet();
+
+        var all = new CategoryItem(CategoryKind.All, $"All {noun}", "▦") { Count = _libraryItems.Count };
+        VodCategories.Add(all);
+        if (_recentlyAdded.Count > 0)
+            VodCategories.Add(new CategoryItem(CategoryKind.Favorites, "Recently added", "✦") { Count = _recentlyAdded.Count });
+
+        var counts = _libraryItems.Where(i => i.CategoryId is not null).GroupBy(i => i.CategoryId!).ToDictionary(g => g.Key, g => g.Count());
+        foreach (var c in catalog.Categories)
+            if (counts.TryGetValue(c.Id, out var n))
+                VodCategories.Add(new CategoryItem(CategoryKind.Group, c.Name, Initial(c.Name), c.Id) { Count = n });
+
+        var view = new ListCollectionView(_libraryItems) { Filter = VodFilter };
+        LibraryView = view;
+        ActiveVodCategory = all;
+
+        LibraryMessage = _libraryItems.Count > 0 ? null
+            : _library is PlaylistLibrary
+                ? $"Your playlist doesn't include any {noun}. They appear here when you sign in with an Xtream Codes account (⚙), or when the playlist includes them."
+                : $"This account doesn't have any {noun}.";
+    }
+
+    private bool VodFilter(object o)
+    {
+        var item = (VodItem)o;
+        var inCategory = ActiveVodCategory?.Kind switch
+        {
+            null or CategoryKind.All => true,
+            CategoryKind.Favorites => _recentlyAdded.Contains(item), // "Recently added"
+            _ => item.CategoryId == ActiveVodCategory.Group,
+        };
+        return inCategory && (string.IsNullOrWhiteSpace(SearchText)
+                              || item.Name.Contains(SearchText.Trim(), StringComparison.CurrentCultureIgnoreCase));
+    }
+
+    partial void OnActiveVodCategoryChanged(CategoryItem? value)
+    {
+        if (value is null) return;
+        SelectedVod = null;
+        LibraryView?.Refresh();
+        ShowLibrary();
+    }
+
+    // ---------- Details ----------
+
+    partial void OnSelectedVodChanged(VodItem? value)
+    {
+        _detailsCts?.Cancel();
+        VodDetails = null;
+        SelectedSeason = null;
+        if (value is null) return;
+
+        UpdatePlayButton();
+        _ = LoadDetailsAsync(value);
+    }
+
+    private async Task LoadDetailsAsync(VodItem item)
+    {
+        var cts = _detailsCts = new CancellationTokenSource();
+        IsLoadingDetails = true;
+        try
+        {
+            var details = _library is null ? VodDetails.None : await _library.GetDetailsAsync(item, cts.Token);
+            if (cts.IsCancellationRequested) return;
+            VodDetails = details;
+            SelectedSeason = details.Seasons?.FirstOrDefault();
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                VodDetails = VodDetails.None;
+                Status = $"Couldn't load details for “{item.Name}”: {ex.Message}";
+            }
+        }
+        finally
+        {
+            if (!cts.IsCancellationRequested) IsLoadingDetails = false;
+        }
+    }
+
+    private void UpdatePlayButton()
+    {
+        PlayButtonText = SelectedVod?.StreamUrl is { } url && _settings.WatchPositions.TryGetValue(url, out var ms)
+            ? $"Resume from {Format(TimeSpan.FromMilliseconds(ms))}"
+            : "Play";
+    }
+
+    [RelayCommand]
+    private void CloseVod() => SelectedVod = null;
+
+    [RelayCommand]
+    private void PlayMovie()
+    {
+        if (SelectedVod is { StreamUrl: { } url } movie) PlayOnDemand(url, movie.Name);
+    }
+
+    [RelayCommand]
+    private void PlayEpisode(Episode? episode)
+    {
+        if (episode is null) return;
+        var show = SelectedVod?.Name;
+        PlayOnDemand(episode.StreamUrl, show is null ? episode.Title : $"{show} · {episode.Label} {episode.Title}");
+    }
+}
