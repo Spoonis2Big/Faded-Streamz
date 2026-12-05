@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One row of the channel list: logo, name and a star for favorites. -->
+<component name="ChannelListItem" extends="Group">
+    <interface>
+        <field id="itemContent" type="node" onChange="onContentChange" />
+        <field id="focusPercent" type="float" onChange="onFocusChange" />
+        <field id="listHasFocus" type="boolean" onChange="onFocusChange" />
+    </interface>
+    <children>
+        <Rectangle id="highlight" width="1180" height="96" color="0x4C8DFFFF" opacity="0" />
+        <Rectangle translation="[16,12]" width="128" height="72" color="0x222631FF" />
+        <Poster id="logo" translation="[16,12]" width="128" height="72" loadDisplayMode="scaleToFit" />
+        <Label id="name" translation="[168,0]" width="920" height="96" vertAlign="center" font="font:MediumSystemFont" color="0xE8EAF0FF" />
+        <Label id="star" translation="[1110,0]" width="50" height="96" vertAlign="center" horizAlign="center" text="★"
+            font="font:MediumSystemFont" color="0xFFC24CFF" visible="false" />
+    </children>
+    <script type="text/brightscript" uri="ChannelListItem.brs" />
+</component>

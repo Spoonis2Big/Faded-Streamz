@@ -1,0 +1,9 @@
+{
+  "files": ["manifest", "source/**/*", "components/**/*"],
+  "rules": {
+    "unused-variable": "warn",
+    "assign-all-paths": "error",
+    "unsafe-path-loop": "error",
+    "case-sensitivity": "warn"
+  }
+}

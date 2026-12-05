@@ -63,6 +63,7 @@ dotnet run --project src/FadedStreamz.App -- --playlist samples/test-streams.m3u
 | `src/FadedStreamz.Core` | Playlist and guide parsing, no UI (`M3uParser`, `XmltvParser`, `EpgIndex`, `SourceLoader`, `XtreamAccount`) |
 | `src/FadedStreamz.App` | WPF app (`MainWindow`, `MainViewModel`, `ChannelItem`, `AppSettings`) |
 | `tests/FadedStreamz.Core.Tests` | xUnit tests for the parsers (`dotnet test`) |
+| `roku/` | Roku version (BrightScript/SceneGraph), early stage: see [roku/README.md](roku/README.md) |
 
 ## Ideas for next steps
 

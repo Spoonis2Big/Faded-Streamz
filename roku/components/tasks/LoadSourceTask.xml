@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Downloads the playlist (or Xtream channel list) and builds the category/channel tree off the UI thread. -->
+<component name="LoadSourceTask" extends="Task">
+    <interface>
+        <field id="settings" type="assocarray" />
+        <field id="favorites" type="array" />
+        <field id="content" type="node" />
+        <field id="error" type="string" />
+        <field id="summary" type="string" />
+        <!-- Set last, when content or error is ready. -->
+        <field id="finished" type="boolean" alwaysNotify="true" />
+    </interface>
+    <script type="text/brightscript" uri="LoadSourceTask.brs" />
+    <script type="text/brightscript" uri="pkg:/components/lib/Util.brs" />
+    <script type="text/brightscript" uri="pkg:/components/lib/Http.brs" />
+    <script type="text/brightscript" uri="pkg:/components/lib/M3uParser.brs" />
+    <script type="text/brightscript" uri="pkg:/components/lib/Xtream.brs" />
+    <script type="text/brightscript" uri="pkg:/components/lib/SourceLoader.brs" />
+    <script type="text/brightscript" uri="pkg:/components/lib/Catalog.brs" />
+</component>

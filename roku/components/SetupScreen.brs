@@ -1,0 +1,120 @@
+sub init()
+    m.form = m.top.FindNode("form")
+    m.error = m.top.FindNode("error")
+    m.form.ObserveField("itemSelected", "onRowSelected")
+    m.top.ObserveField("focusedChild", "onFocusChanged")
+    m.values = fsNewSettings()
+    m.rows = []
+    render()
+end sub
+
+sub onSettingsChange()
+    m.values = fsNewSettings()
+    m.values.Append(m.top.settings)
+    render()
+end sub
+
+sub onMessageChange()
+    m.error.text = m.top.message
+end sub
+
+sub onFocusChanged()
+    if m.top.HasFocus() then m.form.SetFocus(true)
+end sub
+
+' Rebuilds the form rows for the current mode, keeping the focused row.
+sub render()
+    if m.values.mode = "m3u" then
+        m.rows = [
+            { key: "mode", label: "Source:  M3U playlist URL   (OK to change)" },
+            { key: "playlistUrl", label: "Playlist URL:  " + orDash(m.values.playlistUrl) },
+            { key: "connect", label: "Connect" }
+        ]
+    else
+        m.rows = [
+            { key: "mode", label: "Source:  Xtream Codes login   (OK to change)" },
+            { key: "server", label: "Server:  " + orDash(m.values.server) },
+            { key: "username", label: "Username:  " + orDash(m.values.username) },
+            { key: "password", label: "Password:  " + mask(m.values.password) },
+            { key: "connect", label: "Connect" }
+        ]
+    end if
+
+    focused = m.form.itemFocused
+    content = CreateObject("roSGNode", "ContentNode")
+    for each row in m.rows
+        content.CreateChild("ContentNode").title = row.label
+    end for
+    m.form.content = content
+    if focused > 0 and focused < m.rows.Count() then m.form.jumpToItem = focused
+end sub
+
+function orDash(s as String) as String
+    if s = "" then return "—"
+    return s
+end function
+
+function mask(s as String) as String
+    if s = "" then return "—"
+    return String(Len(s), "•")
+end function
+
+sub onRowSelected()
+    key = m.rows[m.form.itemSelected].key
+    if key = "mode" then
+        if m.values.mode = "m3u" then
+            m.values.mode = "xtream"
+        else
+            m.values.mode = "m3u"
+        end if
+        m.form.jumpToItem = 0
+        render()
+    else if key = "connect" then
+        connect()
+    else
+        titles = { server: "Server address (e.g. http://example.com:8080)", username: "Username", password: "Password", playlistUrl: "M3U playlist URL" }
+        editField(key, titles[key])
+    end if
+end sub
+
+sub editField(key as String, title as String)
+    m.editing = key
+    dialog = CreateObject("roSGNode", "StandardKeyboardDialog")
+    dialog.title = title
+    dialog.text = m.values[key]
+    dialog.buttons = ["OK", "Cancel"]
+    dialog.ObserveField("buttonSelected", "onDialogButton")
+    dialog.ObserveField("wasClosed", "onDialogClosed")
+    m.top.GetScene().dialog = dialog
+    m.dialog = dialog
+end sub
+
+sub onDialogButton()
+    if m.dialog.buttonSelected = 0 then
+        value = m.dialog.text
+        if m.editing <> "password" then value = value.Trim()
+        m.values[m.editing] = value
+        render()
+    end if
+    m.dialog.close = true
+end sub
+
+sub onDialogClosed()
+    m.dialog = invalid
+    m.form.SetFocus(true)
+end sub
+
+sub connect()
+    problem = fsSettingsProblem(m.values)
+    m.error.text = problem
+    if problem <> "" then return
+    m.top.done = { cancelled: false, settings: m.values }
+end sub
+
+function onKeyEvent(key as String, press as Boolean) as Boolean
+    if press and key = "back" and m.top.canCancel then
+        m.top.done = { cancelled: true }
+        return true
+    end if
+    return false
+end function

@@ -1,0 +1,17 @@
+{
+  "name": "faded-streamz-roku",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Faded Streamz IPTV player for Roku",
+  "scripts": {
+    "lint": "bsc --create-package false && bslint",
+    "test": "node scripts/test.js",
+    "package": "bsc",
+    "deploy": "bsc --deploy"
+  },
+  "devDependencies": {
+    "@rokucommunity/brs": "^0.47.6",
+    "@rokucommunity/bslint": "^0.8.47",
+    "brighterscript": "^0.73.8"
+  }
+}
